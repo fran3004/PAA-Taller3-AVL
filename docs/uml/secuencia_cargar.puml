@@ -1,0 +1,73 @@
+@startuml secuencia_cargar
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #0B5D34
+  ActorBorderColor #0B5D34
+  ActorBackgroundColor #E9F5EE
+  LifeLineBorderColor #2D6A4F
+  LifeLineBackgroundColor #F1F8F4
+  ParticipantBorderColor #0B5D34
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #0B5D34
+  ParticipantFontStyle bold
+  GroupBorderColor #2D6A4F
+  GroupBackgroundColor #F1F8F4
+}
+
+title Diagrama de Secuencia — Cargar Árbol desde Archivo (.txt)
+
+actor "Usuario" as U
+participant "AplicacionAVL" as App
+participant "ArbolAVL" as AVL
+participant "Archivo .txt\n(datos_avl.txt)" as File
+participant "Canvas / Recorridos" as UI
+
+U -> App : Pulsa "Cargar" (o elige Sí al inicio)
+activate App
+App -> App : cargar_archivo()\nfiledialog.askopenfilename()
+
+opt Ruta seleccionada
+  App -> App : cargar_ruta(ruta)
+  App -> AVL : cargar(ruta)
+  activate AVL
+
+  AVL -> File : open(ruta, "r") y leer líneas
+  activate File
+  File --> AVL : líneas "clave,activo" (ignora vacías y #)
+  deactivate File
+
+  AVL -> AVL : Validar formato (clave entera, activo en {0,1})\ny verificar claves sin duplicados
+
+  alt Error de formato, duplicado o lectura (OSError / ValueError)
+    AVL --> App : lanza ValueError / OSError\n(árbol actual permanece intacto)
+    App -> App : messagebox.showerror() y _log(..., "err")
+    App --> U : Muestra mensaje de error
+  else Datos válidos
+    AVL -> AVL : Reconstruye árbol temporal en preorden\ny recalcula alturas (_actualizar)
+    AVL -> AVL : es_avl_valido()
+
+    opt Archivo editado a mano (no cumple AVL)
+      AVL -> AVL : Reconstruye insertando con insertar()\ny restaurando desactivar()
+    end
+
+    AVL -> AVL : self.raiz = nuevo.raiz\nself.eventos = []
+    AVL --> App : cantidad de nodos cargados (n)
+    deactivate AVL
+
+    App -> UI : _mostrar_vista(instantanea(arbol.raiz), {})
+    activate UI
+    UI -> UI : _redibujar() → _dibujar(snap, {})
+    UI -> UI : Actualiza Preorden, Inorden y Postorden
+    deactivate UI
+
+    App -> App : lbl_paso = "Se cargaron n nodos."\n_log(..., "ok")
+    App --> U : Muestra árbol cargado y recorridos
+  end
+end
+
+deactivate App
+@enduml

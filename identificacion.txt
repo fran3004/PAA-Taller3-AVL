@@ -1,0 +1,7 @@
+UNIVERSIDAD POPULAR DEL CESAR
+Facultad de Ingenieria y Tecnologicas - Ingenieria de Sistemas
+Estructura de Datos - Taller 3 - Grupo 5 - 2026-2
+
+INTEGRANTES
+1. Santiago Moreno - santiagomoreno@unicesar.edu.co - iniciales: SM
+2. Franier Fernandez - franierfernandez@unicesar.edu.co - iniciales: FF

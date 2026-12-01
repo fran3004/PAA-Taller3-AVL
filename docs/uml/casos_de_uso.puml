@@ -1,0 +1,65 @@
+@startuml casos_de_uso
+left to right direction
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundcorner 8
+
+skinparam package {
+  BackgroundColor #F8FBF9
+  BorderColor #0B5D34
+  FontColor #0B5D34
+  FontStyle bold
+}
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #0B5D34
+  FontColor #1B1B1B
+  ArrowColor #2D6A4F
+}
+skinparam actor {
+  BackgroundColor #E9F5EE
+  BorderColor #0B5D34
+  FontColor #0B5D34
+  FontStyle bold
+}
+
+title Diagrama de Casos de Uso — PAA Árbol Binario AVL (Grupo 5)
+
+actor "Estudiante / Docente" as Usuario
+
+rectangle "Sistema PAA — Árbol AVL (Taller 3)" {
+  usecase "Crear árbol vacío\n(RF-01)" as UC_Crear
+  usecase "Insertar clave(s)\n(RF-02)" as UC_Insertar
+  usecase "Eliminar clave\n(RF-03)" as UC_Eliminar
+  usecase "Desactivar / Activar nodo\n(RF-04)" as UC_Desactivar
+  usecase "Buscar clave\n(RF-05)" as UC_Buscar
+  usecase "Modificar clave\n(RF-06)" as UC_Modificar
+  usecase "Guardar archivo (.txt)\n(RF-07)" as UC_Guardar
+  usecase "Cargar archivo (.txt)\n(RF-07)" as UC_Cargar
+  usecase "Ver recorridos\nPre / In / Postorden\n(RF-08)" as UC_Recorridos
+  usecase "Rebalancear árbol\n(Rotaciones LL, RR, LR, RL)" as UC_Rebalancear
+  usecase "Visualizar animación\npaso a paso (RF-09)" as UC_Animar
+}
+
+Usuario --> UC_Crear
+Usuario --> UC_Insertar
+Usuario --> UC_Eliminar
+Usuario --> UC_Desactivar
+Usuario --> UC_Buscar
+Usuario --> UC_Modificar
+Usuario --> UC_Guardar
+Usuario --> UC_Cargar
+Usuario --> UC_Recorridos
+
+UC_Insertar ..> UC_Rebalancear : <<include>>
+UC_Eliminar ..> UC_Rebalancear : <<include>>
+UC_Modificar ..> UC_Eliminar : <<include>>
+UC_Modificar ..> UC_Insertar : <<include>>
+
+UC_Insertar ..> UC_Animar : <<extend>>
+UC_Eliminar ..> UC_Animar : <<extend>>
+UC_Buscar ..> UC_Animar : <<extend>>
+@enduml

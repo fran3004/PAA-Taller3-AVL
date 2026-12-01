@@ -1,0 +1,88 @@
+@startuml secuencia_insertar
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #0B5D34
+  ActorBorderColor #0B5D34
+  ActorBackgroundColor #E9F5EE
+  LifeLineBorderColor #2D6A4F
+  LifeLineBackgroundColor #F1F8F4
+  ParticipantBorderColor #0B5D34
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantFontColor #0B5D34
+  ParticipantFontStyle bold
+  GroupBorderColor #2D6A4F
+  GroupBackgroundColor #F1F8F4
+  BoxBorderColor #0B5D34
+}
+
+title Diagrama de Secuencia — Insertar Clave con Rebalanceo AVL
+
+actor "Usuario" as U
+participant "AplicacionAVL\n(Interfaz Tkinter)" as App
+participant "ArbolAVL\n(Núcleo)" as AVL
+participant "Canvas / Panel\nRecorridos" as UI
+
+U -> App : Escribe clave(s) y pulsa "Insertar"
+activate App
+App -> App : _leer_claves(varias=True)
+App -> App : _encolar() → _correr_cola()
+App -> AVL : asigna observador = _capturar
+App -> AVL : insertar(clave)
+activate AVL
+
+AVL -> AVL : _insertar(raiz, clave)
+loop Descenso comparando clave
+  AVL -> App : _evento("camino", nodo, buscado)\n→ _capturar(evento, raiz)
+end
+
+alt Clave ya existe
+  AVL -> App : _evento("duplicado", clave, activo)
+  AVL --> App : False
+else Espacio libre encontrado
+  AVL -> App : _evento("nuevo", clave)
+  note right of AVL : Crea Nodo(clave) como hoja
+
+  loop Retorno recursivo hacia la raíz
+    AVL -> AVL : _balancear(n)
+    AVL -> AVL : _actualizar(n) y _balance(n)
+    AVL -> App : _evento("balance", nodo, fb)
+
+    opt |fb| > 1 (Desbalanceado)
+      AVL -> App : _evento("rotacion", caso, nodo, fb)
+      alt Caso LL (fb > 1 y fb(izq) >= 0)
+        AVL -> AVL : _rotar_derecha(n)
+      else Caso LR (fb > 1 y fb(izq) < 0)
+        AVL -> AVL : _rotar_izquierda(n.izq)\n_rotar_derecha(n)
+      else Caso RR (fb < -1 y fb(der) <= 0)
+        AVL -> AVL : _rotar_izquierda(n)
+      else Caso RL (fb < -1 y fb(der) > 0)
+        AVL -> AVL : _rotar_derecha(n.der)\n_rotar_izquierda(n)
+      end
+    end
+  end
+
+  AVL -> App : _evento("insertado", clave)
+  AVL --> App : True
+end
+deactivate AVL
+
+App -> AVL : observador = None
+App -> App : _frames(capturas)
+App -> App : _reproducir(frames, final)
+
+loop Por cada frame (paso a paso o directo)
+  App -> UI : _mostrar_frame(f) → _mostrar_vista(snap, res)
+  activate UI
+  UI -> UI : _dibujar(snap, res)
+  UI -> UI : Actualizar Preorden, Inorden y Postorden\n(recorrido_de + texto_recorrido)
+  UI -> UI : Actualizar lbl_paso y registro txt
+  deactivate UI
+end
+
+App -> App : _terminar() → desbloquea controles
+deactivate App
+@enduml

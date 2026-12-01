@@ -1,0 +1,23 @@
+# Binarios y objetos compilados (C++)
+*.exe
+*.obj
+*.o
+*.out
+*.pdb
+*.ilk
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Editor / Sistema
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Artefactos temporales de autopruebas C++
+capturas/

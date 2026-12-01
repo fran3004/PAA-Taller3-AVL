@@ -1,0 +1,124 @@
+@startuml clases
+left to right direction
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #E9F5EE
+  BorderColor #0B5D34
+  FontColor #0B5D34
+  AttributeFontColor #1B1B1B
+  ArrowColor #2D6A4F
+}
+
+title Diagrama de Clases — Programa de Aprendizaje de Árboles AVL (Taller_3.py)
+
+class Nodo {
+  + clave : int
+  + altura : int
+  + activo : bool
+  + izq : Nodo | None
+  + der : Nodo | None
+  --
+  + __init__(clave: int)
+}
+
+class ArbolAVL {
+  + raiz : Nodo | None
+  + eventos : list[dict]
+  + observador : Callable | None
+  - _existe : bool
+  - _borrado : bool
+  --
+  + __init__()
+  + crear() : void
+  + esta_vacio() : bool
+  + insertar(clave: int) : bool
+  + eliminar(clave: int) : bool
+  + buscar(clave: int) : tuple[str, list[int]]
+  + estado(clave: int) : str
+  + desactivar(clave: int) : bool
+  + activar(clave: int) : bool
+  + modificar(clave_vieja: int, clave_nueva: int) : tuple[bool, str]
+  + preorden() : list[tuple[int, bool]]
+  + inorden() : list[tuple[int, bool]]
+  + postorden() : list[tuple[int, bool]]
+  + guardar(ruta: str) : int
+  + cargar(ruta: str) : int
+  + es_avl_valido() : bool
+  + cantidad() : int
+  --
+  - _altura(n: Nodo) : int {static}
+  - _balance(n: Nodo) : int {class}
+  - _actualizar(n: Nodo) : void {class}
+  - _evento(tipo: str, **datos) : void
+  - _rotar_derecha(y: Nodo) : Nodo
+  - _rotar_izquierda(x: Nodo) : Nodo
+  - _balancear(n: Nodo) : Nodo
+  - _insertar(n: Nodo, clave: int) : Nodo
+  - _eliminar(n: Nodo, clave: int) : Nodo
+  - _quitar_minimo(n: Nodo) : Nodo
+  - _nodo(clave: int) : Nodo | None
+}
+
+class AplicacionAVL {
+  + root : tk.Tk
+  + arbol : ArbolAVL
+  + capturas : list
+  + cola : list
+  + ocupado : bool
+  + saltar : bool
+  + vista : tuple
+  + botones : list[tk.Button]
+  + canvas : tk.Canvas
+  + e_clave : tk.Entry
+  + e_nueva : tk.Entry
+  + lbl_paso : tk.Label
+  + lbl_rec : dict[str, tk.Label]
+  + txt : tk.Text
+  + animar : tk.BooleanVar
+  + velocidad : tk.Scale
+  + btn_saltar : tk.Button
+  + logo : tk.PhotoImage | None
+  --
+  + __init__(raiz_tk: tk.Tk, preguntar_inicio: bool = True)
+  + insertar() : void
+  + eliminar() : void
+  + buscar() : void
+  + desactivar() : void
+  + activar() : void
+  + modificar() : void
+  + nuevo() : void
+  + guardar_archivo() : void
+  + cargar_archivo() : void
+  + cargar_ruta(ruta: str) : bool
+  --
+  - _construir() : void
+  - _cargar_logo() : tk.PhotoImage | None
+  - _dibujar(snap, resaltados: dict) : void
+  - _redibujar() : void
+  - _mostrar_vista(snap, resaltados: dict) : void
+  - _capturar(evento: dict, raiz: Nodo) : void
+  - _frames(capturas: list) : list[dict]
+  - _reproducir(frames: list, final: dict) : void
+  - _paso(frames: list, i: int) : void
+  - _mostrar_frame(f: dict) : void
+  - _correr_cola() : void
+  - _encolar(items: list) : void
+  - _op_insertar(c: int) : tuple
+  - _op_eliminar(c: int) : tuple
+  - _op_buscar(c: int) : tuple
+  - _op_cambiar_estado(c: int, activar: bool) : tuple
+  - _op_modificar(vieja: int, nueva: int) : tuple
+  - _vaciar() : void
+  - _preguntar_carga_inicial() : void
+}
+
+AplicacionAVL "1" *-- "1" ArbolAVL : gestiona (arbol)
+ArbolAVL "1" o-- "0..1" Nodo : raiz
+Nodo "0..1" o-- "0..1" Nodo : izq / der
+@enduml

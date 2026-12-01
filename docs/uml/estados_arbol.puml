@@ -1,0 +1,58 @@
+@startuml estados_arbol
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F1F8F4
+  BorderColor #0B5D34
+  FontColor #0B5D34
+  FontStyle bold
+  ArrowColor #2D6A4F
+  StartColor #0B5D34
+  EndColor #0B5D34
+}
+
+title Diagrama de Estados — Estado Estructural del Árbol AVL
+
+[*] --> Vacio : crear() / inicio
+
+state "Vacío" as Vacio {
+  Vacio : raiz == None
+  Vacio : cantidad() == 0
+  Vacio : recorridos = "(vacío)"
+}
+
+state Balanceado {
+  Balanceado : raiz != None
+  Balanceado : ∀ nodo: fb ∈ {-1, 0, +1}
+  Balanceado : es_avl_valido() == True
+}
+
+state Desbalanceado {
+  Desbalanceado : algún ancestro tiene |fb| > 1
+  Desbalanceado : se emite evento("balance", fb)
+  Desbalanceado : se clasifica caso LL, RR, LR o RL
+}
+
+state Rotando {
+  Rotando : se emite evento("rotacion", caso)
+  Rotando : aplica _rotar_derecha() y/o\n_rotar_izquierda()
+  Rotando : actualiza alturas (_actualizar)
+}
+
+Vacio --> Balanceado : insertar(clave)\no cargar(ruta) [n > 0]
+
+Balanceado --> Vacio : crear()\no eliminar(última clave)
+
+Balanceado --> Balanceado : buscar() / desactivar() / activar()\n/ guardar() / insertar o eliminar [|fb| <= 1]
+
+Balanceado --> Desbalanceado : insertar(clave) / eliminar(clave)\n/ modificar() [|fb| > 1]
+
+Desbalanceado --> Rotando : _balancear(n)\nidentifica LL, RR, LR o RL
+
+Rotando --> Desbalanceado : tras rotar, otro ancestro\nsigue con |fb| > 1 (en eliminación)
+
+Rotando --> Balanceado : todos los ancestros\nquedan con |fb| <= 1
+@enduml

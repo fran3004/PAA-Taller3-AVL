@@ -1,0 +1,48 @@
+@startuml estados_nodo
+skinparam dpi 180
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F1F8F4
+  BorderColor #0B5D34
+  FontColor #0B5D34
+  FontStyle bold
+  ArrowColor #2D6A4F
+  StartColor #0B5D34
+  EndColor #A4161A
+}
+
+title Diagrama de Estados — Ciclo de Vida de un Nodo AVL
+
+[*] --> Activo : insertar(clave)\n[clave no existe]\n(activo = True)
+
+state Activo {
+  Activo : clave entera única
+  Activo : activo = True
+  Activo : visible en consultas (buscar → "activo")
+  Activo : color normal / resaltado en pantalla
+}
+
+state Desactivado {
+  Desactivado : permanece en la estructura AVL
+  Desactivado : activo = False (borrado lógico)
+  Desactivado : buscar(clave) → "desactivado"
+  Desactivado : se muestra en gris con borde punteado\ny entre paréntesis en los recorridos
+}
+
+state Eliminado {
+  Eliminado : borrado físico del árbol
+  Eliminado : casos: hoja, un hijo o dos hijos\n(reemplazo por sucesor inorden)
+  Eliminado : dispara _balancear() hacia la raíz
+}
+
+Activo --> Desactivado : desactivar(clave)\n[activo == True]
+Desactivado --> Activo : activar(clave)\n[activo == False]
+
+Activo --> Eliminado : eliminar(clave)\no modificar(vieja, nueva)
+Desactivado --> Eliminado : eliminar(clave)\no modificar(vieja, nueva)
+
+Eliminado --> [*]
+@enduml
